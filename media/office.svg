@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232" shape-rendering="crispEdges">
+  <!-- A street-side cutaway, drawn on the same grid as the 32px characters. -->
+  <defs>
+    <pattern id="brick" width="14" height="8" patternUnits="userSpaceOnUse">
+      <path fill="#dc6a4c" d="M0 0h14v8H0z"/><path fill="#bc5044" d="M0 3h14v1H0zM0 7h14v1H0zM4 0h1v3H4zm7 4h1v3h-1z"/>
+      <path fill="#fd9c60" d="M5 0h8v1H5zM0 4h5v1H0z"/>
+    </pattern>
+    <pattern id="wood" width="32" height="6" patternUnits="userSpaceOnUse">
+      <path fill="#e1a369" d="M0 0h32v6H0z"/><path fill="#b67259" d="M0 5h32v1H0zM11 0h1v5h-1z"/><path fill="#f3bd76" d="M12 0h19v1H12zM3 2h5v1H3z"/>
+    </pattern>
+    <pattern id="tile" width="11" height="6" patternUnits="userSpaceOnUse">
+      <path fill="#fbe4ad" d="M0 0h11v6H0z"/><path fill="#f3cc94" d="M0 5h11v1H0zM3 0h1v5H3z"/>
+    </pattern>
+    <pattern id="awning" width="22" height="16" patternUnits="userSpaceOnUse">
+      <path fill="#ff663c" d="M0 0h22v16H0z"/><path fill="#fff1ba" d="M11 0h11v16H11z"/>
+    </pattern>
+    <g id="window">
+      <path fill="#29243c" d="M0 0h46v37H0zM-2 34h50v5H-2z"/>
+      <path fill="#998485" d="M2 2h42v32H2z"/><path fill="#96d7dd" d="M4 4h38v28H4z"/>
+      <path fill="#fff5c8" d="M7 15h4v-3h9v3h4v3H7zm22-6h10v3H29z"/>
+      <path fill="#78afbf" d="M4 27h5v-6h6v4h5v-4h5v3h7v-5h7v5h3v8H4z"/>
+      <path fill="#d8f6df" d="M4 18 18 4h5L4 23zm20 10L42 10v4L24 32z"/>
+      <path fill="#635570" d="M21 2h3v32h-3zM2 17h42v2H2z"/>
+      <path fill="#fff4cc" d="M0 35h46v2H0zM2 1h42v2H2z"/>
+      <path fill="#f0ab54" d="M1 3h44v3H1z"/><path fill="#b3714b" d="M1 6h44v1H1zM1 8h44v1H1z"/>
+    </g>
+    <g id="plant">
+      <path fill="#26354a" d="M4 24v-4H1v-8h4V6h4V1h6v8h5v9h-3v6h3v5h-2v8H6v-8H4z"/>
+      <path fill="#338268" d="M6 22v-4H3v-4h4V8h4V3h2v13h2v-5h3v5h-3v7z"/>
+      <path fill="#9ad34f" d="M3 14h3v3H3zM8 9h2v6H8zM11 3h2v6h-2zM15 11h3v2h-3zM8 18h3v4H8z"/>
+      <path fill="#fc8f55" d="M6 25h12v2H6zM8 29h8v6H8z"/><path fill="#ffdc8a" d="M8 29h3v5H8z"/>
+    </g>
+    <g id="monitor">
+      <path fill="#272339" d="M0 0h23v18H0zM10 17h4v5h6v2H4v-2h6z"/>
+      <path fill="#8191ac" d="M2 2h19v14H2z"/><path fill="#254666" d="M3 3h17v11H3z"/>
+      <path fill="#76e0bc" d="M5 5h5v1H5zm2 3h8v1H7zm-2 3h4v1H5z"/><path fill="#ffd675" d="M12 5h4v1h-4zM10 11h3v1h-3z"/>
+    </g>
+    <g id="mug">
+      <path fill="#382442" d="M0 0h9v2h3v5H9v2H0z"/><path fill="#fff5d5" d="M1 2h7v6H1zM9 3h2v2H9z"/><path fill="#ff7049" d="M3 4h3v2H3z"/>
+    </g>
+    <g id="desk">
+      <path fill="#36283f" d="M0 0h72v8h-4v16H50V8H9v16H3V8H0z"/>
+      <path fill="#a86755" d="M5 8h2v14H5zM52 8h14v14H52z"/><path fill="#db9466" d="M52 9h14v5H52zm0 7h14v5H52z"/>
+      <path fill="#4a3550" d="M57 10h4v2h-4zM57 17h4v2h-4z"/><path fill="#ffcf82" d="M2 2h68v2H2z"/><path fill="#d18658" d="M2 4h68v2H2z"/>
+    </g>
+    <g id="lamp">
+      <path fill="#23263f" d="M10 0h2v8h4v3h3v3h2v4H1v-4h2v-3h3V8h4z"/>
+      <path fill="#f76c3f" d="M8 10h6v2h3v3H5v-3h3z"/><path fill="#fff797" d="M3 16h16v2H3zm5 2h6v2H8z"/>
+      <path fill="#fff6ae" opacity=".28" d="M3 18h16l14 28h-44z"/>
+    </g>
+    <g id="books">
+      <path fill="#533348" d="M0 0h33v39H0z"/>
+      <path fill="#92574a" d="M2 2h29v35H2z"/><path fill="#352a48" d="M4 4h25v13H4zM4 21h25v13H4z"/>
+      <path fill="#f47e59" d="M5 7h3v10H5zm13 17h4v10h-4z"/><path fill="#72bdb0" d="M9 6h4v11H9zm-4 17h3v11H5zm19 1h3v10h-3z"/>
+      <path fill="#ffe291" d="M14 9h3v8h-3zM9 26h8v3H9zm0 5h8v3H9zM22 6h5v11h-5z"/><path fill="#fff2b7" d="M2 2h29v1H2zM2 18h29v1H2z"/>
+    </g>
+  </defs>
+  <!-- Roof and chimney -->
+  <path fill="#27223b" d="M37 50V25h45v25zm209 0V20h6V9h2v11h3v30zm24 0V28h19v22z"/>
+  <path fill="#8f99a9" d="M39 27h41v20H39zm233 3h15v16h-15z"/><path fill="#d6e0d9" d="M39 27h41v3H39zm233 3h15v3h-15z"/>
+  <path fill="#48516b" d="M42 33h22v2H42zm0 4h22v2H42zm0 4h22v2H42zm27-8h7v10h-7zM274 36h11v2h-11zm0 4h11v2h-11z"/>
+  <path fill="#24233c" d="M239 23h26v2h-26zm6-9h16v2h-16z"/>
+  <path fill="#fa6646" d="M251 5h4v5h-4z"/>
+  <path fill="#28223d" d="M13 46h294v173h7v8H6v-8h7z"/>
+  <path fill="url(#brick)" d="M16 48h288v171H16z"/>
+  <path fill="#28223d" d="M9 44h302v9H9zM21 59h278v75H21zm0 88h278v69H21z"/>
+  <path fill="#ffd27b" d="M12 46h296v3H12z"/><path fill="#b85349" d="M12 49h296v2H12z"/>
+  <path fill="#3c354b" d="M11 132h298v7H11z"/><path fill="#ffb365" d="M13 134h294v2H13z"/>
+  <!-- Lit upper floor -->
+  <path fill="#ffdc95" d="M24 62h272v60H24z"/><path fill="#daa26f" d="M24 62h272v7H24zM24 111h272v9H24z"/>
+  <path fill="#c47b58" d="M24 65h272v2H24zM24 117h272v2H24z"/>
+  <path fill="url(#wood)" d="M24 120h272v11H24z"/>
+  <use href="#window" x="35" y="72"/><use href="#window" x="138" y="72"/><use href="#window" x="237" y="72"/>
+  <use href="#lamp" x="49" y="62"/><use href="#lamp" x="209" y="62"/>
+  <use href="#books" x="93" y="83"/>
+  <path fill="#352b44" d="M197 74h24v18h-24z"/><path fill="#fff7c0" d="M199 76h20v14h-20z"/><path fill="#ff7753" d="M201 86h4v3h-4zm6-4h4v7h-4zm6-4h4v11h-4z"/>
+  <use href="#monitor" x="44" y="76"/><use href="#mug" x="73" y="91"/><use href="#desk" x="30" y="99"/>
+  <use href="#monitor" x="235" y="76"/><use href="#mug" x="216" y="91"/><use href="#desk" x="201" y="99"/>
+  <use href="#plant" x="273" y="86"/>
+  <!-- Ground floor and coffee machine -->
+  <path fill="url(#tile)" d="M24 150h272v57H24z"/>
+  <path fill="#ab745c" d="M24 194h272v12H24z"/><path fill="url(#wood)" d="M24 205h272v8H24z"/>
+  <use href="#window" x="41" y="156"/><use href="#window" x="231" y="156"/>
+  <path fill="#27263e" d="M26 158h35v48H26z"/><path fill="#78819c" d="M28 160h31v43H28z"/>
+  <path fill="#c5cee0" d="M28 160h30v3H28zM28 163h3v39h-3z"/>
+  <path fill="#3a3753" d="M32 165h23v21H32zm1 24h21v9H33z"/>
+  <path fill="#e47d59" d="M35 168h4v6h-4zm12 9h5v7h-5z"/><path fill="#62bfb6" d="M41 168h4v6h-4zm-6 10h4v6h-4z"/>
+  <path fill="#ffdc87" d="M47 168h5v6h-5zm-6 10h4v6h-4zM47 190h5v3h-5z"/>
+  <use href="#plant" x="65" y="170"/>
+  <path fill="#312641" d="M116 154h71v52h-71z"/><path fill="#7084a1" d="M119 157h65v47h-65z"/><path fill="#455874" d="M122 160h27v44h-27zm30 0h29v44h-29z"/>
+  <path fill="#9ed7d9" d="M124 162h23v24h-23zm30 0h25v24h-25z"/><path fill="#ddf0dc" d="M124 175l13-13h6l-19 19zm30 4 17-17h6l-23 23z"/>
+  <path fill="#ffed9d" d="M144 189h3v6h-3zm10 0h3v6h-3z"/>
+  <use href="#monitor" x="246" y="160"/><use href="#mug" x="227" y="175"/><use href="#desk" x="215" y="183"/>
+  <use href="#plant" x="190" y="170"/>
+  <use href="#lamp" x="86" y="150"/><use href="#lamp" x="207" y="150"/>
+  <path fill="#24233c" d="M104 137h94v16h-94z"/><path fill="url(#awning)" d="M106 138h90v11h-90z"/>
+  <path fill="#ed956e" d="M106 149h90v2h-90z"/>
+  <path fill="#fff4cf" d="M9 221h302v2H9z"/><path fill="#8f8490" d="M9 223h302v2H9z"/>
+  <!-- Enamel sign, drawn lettering stays sharp at any scale -->
+  <path fill="#2b253c" d="M93 19h133v28H93zM99 15h121v6H99z"/>
+  <path fill="#ffecb3" d="M96 21h127v23H96zM101 18h117v5H101z"/>
+  <path fill="#e9583d" d="M98 23h123v19H98zM103 20h113v5H103z"/>
+  <path fill="#fff8d8" fill-rule="evenodd" d="M115 24h12v15h-12zm3 3v9h6v-9zM131 24h12v3h-9v3h7v3h-7v6h-3zM147 24h12v3h-9v3h7v3h-7v6h-3zM163 24h9v3h-3v9h3v3h-9v-3h3v-9h-3zM176 24h12v4h-3v-1h-6v9h6v-1h3v4h-12zM192 24h12v3h-9v3h7v3h-7v3h9v3h-12zM103 30h5v4h-5zm109 0h5v4h-5z"/>
+</svg>

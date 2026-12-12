@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 128" shape-rendering="crispEdges">
+  <defs>
+    <pattern id="windows" width="11" height="13" patternUnits="userSpaceOnUse">
+      <path fill="#fff3cc" d="M2 3h6v7H2z"/>
+    </pattern>
+    <pattern id="blocks" width="240" height="128" patternUnits="userSpaceOnUse">
+      <path fill="#c6ced1" d="M0 116V59h8v-6h17v6h6v12h17V33h8v-8h8V9h2v16h11v8h9v25h8v-7h29v39h9V72h32V48h10V32h21v16h8v35h9v-6h18v6h10v33z"/>
+      <path fill="url(#windows)" d="M3 62h26v29H3zm49-26h31v61H52zm47 20h20v42H99zm68-5h32v43h-32z"/>
+      <path fill="#a0b0c1" d="M0 99h17V80h19V65h25v15h9v10h16V78h21v12h8v-7h9V62h7V51h13v11h8v32h29V78h15v-7h18v7h6v21h20v17H0z"/>
+      <path fill="url(#windows)" d="M39 69h20v31H39zm89-3h21v34h-21zm58 15h29v19h-29z"/>
+      <path fill="#789d87" d="M0 115v-8h6v-8h10v-4h13v4h9v5h17v-6h10v4h8v4h6v-5h9v-6h12v-8h11v5h4v11h12v3h15v-5h9v-5h24v7h12v-3h10v-5h16v6h20v6h7v8z"/>
+      <path fill="#4a6275" d="M0 114h240v3H0zm0 7h240v7H0z"/>
+      <path fill="#e9b786" d="M0 117h240v4H0z"/>
+      <path fill="#ffeeaa" d="M2 124h21v2H2zm60 0h21v2H62zm60 0h21v2h-21zm60 0h21v2h-21z"/>
+    </pattern>
+  </defs>
+  <path fill="url(#blocks)" d="M0 0h720v128H0z"/>
+</svg>

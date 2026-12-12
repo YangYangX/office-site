@@ -1,55 +1,112 @@
-let language = 'en';
-try { language = localStorage.getItem('office-manual-language') === 'zh' ? 'zh' : 'en'; } catch {}
-const translatedNodes = [];
+const byId = id => document.getElementById(id);
+const root = document.documentElement;
+const labels = [];
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 while (walker.nextNode()) {
   const node = walker.currentNode;
-  if (node.parentElement.closest('script,style,#theme-toggle,#language-toggle,#demo-status')) continue;
-  if (node.textContent.trim()) translatedNodes.push([node, node.textContent]);
+  if (Object.hasOwn(officeChinese, node.textContent.trim())) labels.push([node, node.textContent]);
 }
+const attributes = [...document.querySelectorAll('[aria-label], img[alt]')].map(element => {
+  const name = element.hasAttribute('aria-label') ? 'aria-label' : 'alt';
+  return [element, name, element.getAttribute(name)];
+});
+const title = document.title;
+let language = navigator.language.startsWith('zh') ? 'zh' : 'en';
+let theme = 'light';
+try {
+  const saved = localStorage.getItem('office-manual-language');
+  if (saved === 'en' || saved === 'zh') language = saved;
+  if ((localStorage.getItem('office-manual-theme') ?? localStorage.getItem('office-site-theme')) === 'dark') theme = 'dark';
+} catch { /* Preferences still work on this page. */ }
 const text = value => language === 'zh' ? officeChinese[value] ?? value : value;
-function setLanguage(next) {
-  language = next; document.documentElement.lang = next === 'zh' ? 'zh-CN' : 'en';
-  try { localStorage.setItem('office-manual-language', next); } catch {}
-  for (const [node, original] of translatedNodes) {
-    const trimmed = original.trim();
-    node.textContent = language === 'zh' ? original.replace(trimmed, officeChinese[trimmed] ?? trimmed.replace(/^Version (.+) · Preview$/, '版本 $1 · 预览版')) : original;
-  }
-  document.title = text('Corecent Office — tiny office, real agents');
-  document.querySelector('.site-header nav').setAttribute('aria-label', text('Main navigation'));
-  document.querySelector('.benefits').setAttribute('aria-label', text('What the office does'));
-  const button = document.getElementById('language-toggle');
-  button.textContent = next === 'zh' ? 'EN' : '中文';
-  button.setAttribute('aria-label', next === 'zh' ? '切换到英语' : 'Switch to Chinese');
-  setTheme(document.documentElement.dataset.theme);
-  updateStatus(); updateRecordingLabel();
+function save(key, value) {
+  try { localStorage.setItem('office-manual-' + key, value); } catch { /* Session only. */ }
+}
 
+// Sample quotes belong to these game characters. The site has no agent connection.
+const crew = {
+  ann: ['Ann', 'Business analyst', 'I found a loophole in lunch.', 'Lunch is a meeting with a sandwich. I’m the only required attendee.'],
+  carl: ['Carl', 'Team architect', 'This desk needs a balcony.', 'I drew a floor plan for the snack drawer. We’re already out of space.'],
+  nick: ['Nick', 'Product owner', 'Can we ship the weekend?', 'I moved Monday to the backlog. Let’s see if anyone notices.'],
+  david: ['David', 'Software developer', 'It works on my desk.', 'I fixed the coffee machine. Now the printer makes espresso.'],
+  eric: ['Eric', 'Tester', 'Testing one more cookie.', 'I found a bug in the cookie jar. It accepts withdrawals when empty.'],
+  cecila: ['Cecila', 'Scrum master', 'Standing up counts, right?', 'Today’s stand-up was twelve seconds. Everyone agreed to sit down.'],
+  jim: ['Jim', 'Software engineer', 'Pool is applied physics.', 'That was a very productive break. I finally fixed my backhand.'],
+  boss: ['Alex', 'Visiting boss', 'Is it too early to leave early?', 'My door is always open. Mostly because I’ve already gone home.'],
+};
+const people = Object.keys(crew);
+const actors = document.querySelectorAll('.actor');
+let speaker = document.querySelector('.actor.boss');
+let reply = false;
+let selected = 'ann';
+const choices = people.map(id => {
+  const button = document.createElement('button');
+  button.className = id;
+  button.setAttribute('aria-label', crew[id][0]);
+  button.title = crew[id][0];
+  button.append(Object.assign(document.createElement('span'), { className: 'sprite' }));
+  button.addEventListener('click', () => showProfile(id));
+  byId('crew-choices').append(button);
+  return button;
+});
+function showProfile(id) {
+  selected = id;
+  const [name, role, , quote] = crew[id];
+  byId('worker-name').textContent = name;
+  byId('worker-role').textContent = text(role);
+  byId('worker-quote').textContent = '“' + text(quote) + '”';
+  byId('file-number').textContent = '0' + (people.indexOf(id) + 1) + ' / 08';
+  document.querySelector('.portrait').className = 'portrait ' + id;
+  choices.forEach(button => button.setAttribute('aria-pressed', String(button.className === id)));
 }
-document.getElementById('language-toggle').addEventListener('click', () => setLanguage(language === 'zh' ? 'en' : 'zh'));
-const themeButton = document.getElementById('theme-toggle');
-function setTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  themeButton.textContent = language === 'zh' ? (theme === 'dark' ? '浅色' : '深色') : (theme === 'dark' ? 'Light' : 'Dark');
-  themeButton.setAttribute('aria-label', language === 'zh' ? (theme === 'dark' ? '切换到浅色主题' : '切换到深色主题') : (theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'));
-  try { localStorage.setItem('office-manual-theme', theme); } catch {}
-  const frame = document.querySelector('#demo-stage iframe');
-  if (frame) syncDemo(frame);
+byId('next-person').addEventListener('click', () => showProfile(people[(people.indexOf(selected) + 1) % people.length]));
+function updateSpeech() {
+  const [name, , quote] = crew[speaker.dataset.person];
+  byId('actor-name').textContent = name;
+  byId('actor-quote').textContent = text(reply ? speaker.dataset.reply : quote);
+  actors.forEach(button => button.setAttribute('aria-pressed', String(speaker === button)));
+  placeSpeech();
 }
+function placeSpeech() {
+  const bubble = document.querySelector('.quip');
+  bubble.classList.toggle('upstairs', speaker.offsetTop < speaker.offsetParent.offsetHeight / 2);
+  const center = speaker.offsetLeft + speaker.offsetWidth / 2;
+  const half = bubble.offsetWidth / 2;
+  const x = Math.max(half, Math.min(speaker.offsetParent.offsetWidth - half, center));
+  bubble.style.left = x + 'px';
+  bubble.style.setProperty('--tail', center - x + half + 'px');
+}
+actors.forEach(actor => actor.addEventListener('click', () => {
+  reply = actor === speaker && !reply;
+  speaker = actor;
+  updateSpeech();
+  showProfile(actor.dataset.person);
+}));
+const speechObserver = new ResizeObserver(placeSpeech);
+speechObserver.observe(document.querySelector('.building'));
+speechObserver.observe(document.querySelector('.quip'));
+
+function showSystem(os) {
+  document.querySelectorAll('[data-os]').forEach(button => {
+    const current = os === button.dataset.os;
+    button.setAttribute('aria-pressed', String(current));
+    byId(button.dataset.os).hidden = !current;
+  });
+}
+document.querySelectorAll('[data-os]').forEach(button => button.addEventListener('click', () => showSystem(button.dataset.os)));
+const platform = navigator.userAgentData?.platform || navigator.platform;
+showSystem(/mac/i.test(platform) ? 'mac' : /linux/i.test(platform) && !/android/i.test(navigator.userAgent) ? 'linux' : 'win');
+
+const stop = byId('stop-demo');
+const stage = byId('demo-stage');
+const poster = byId('demo-poster');
+const statusLine = byId('demo-status');
+let opener, demoSizeObserver;
+let statusText = '';
 function syncDemo(frame) {
-  frame.title = language === 'zh' ? '虚构办公室小剧场' : 'Fictional office playground';
-  frame.contentWindow?.postMessage({ type: 'office-preferences', language, theme: document.documentElement.dataset.theme }, location.origin);
+  frame.title = text('Fictional office playground');
+  frame.contentWindow?.postMessage({ type: 'office-preferences', language, theme }, location.origin);
 }
-try { setTheme((localStorage.getItem('office-manual-theme') ?? localStorage.getItem('office-site-theme')) === 'dark' ? 'dark' : 'light'); } catch {}
-themeButton.addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
-const start = document.getElementById('start-demo');
-const stop = document.getElementById('stop-demo');
-const stage = document.getElementById('demo-stage');
-const poster = document.getElementById('demo-poster');
-const status = document.getElementById('demo-status');
-let demoSizeObserver;
-let statusText = 'Waiting for you';
-function updateStatus() { status.textContent = text(statusText); }
-let opener;
 function playDemo(button, story) {
   const running = stage.querySelector('iframe');
   if (running) {
@@ -59,38 +116,85 @@ function playDemo(button, story) {
   }
   opener = button;
   const frame = document.createElement('iframe');
-  frame.title = 'Fictional office playground';
-  frame.src = `demo/index.html?lang=${language}&story=${story}&theme=${document.documentElement.dataset.theme}`;
+  frame.title = text('Fictional office playground');
+  frame.src = `demo/index.html?lang=${language}&story=${story}&theme=${theme}`;
   frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
   frame.addEventListener('load', () => {
     if (!frame.isConnected) return;
     syncDemo(frame);
-    statusText = 'Fictional sample office'; updateStatus();
     const content = frame.contentDocument?.getElementById('root');
+    statusText = content ? 'Fictional office playground' : 'The scene couldn’t load. Stop the demo and try again.';
+    statusLine.textContent = text(statusText);
     if (content) {
-      const fit = () => { frame.style.height = `${Math.ceil(content.getBoundingClientRect().height) + 4}px`; };
-      demoSizeObserver = new ResizeObserver(fit); demoSizeObserver.observe(content); fit();
+      const fit = () => {
+        const height = content.getBoundingClientRect().height;
+        if (height) frame.style.height = Math.ceil(height) + 4 + 'px';
+      };
+      demoSizeObserver = new ResizeObserver(fit);
+      demoSizeObserver.observe(content);
+      fit();
     }
     frame.focus({ preventScroll: true });
   }, { once: true });
-  poster.hidden = true; stage.append(frame); stop.hidden = false;
-  statusText = 'Opening the playground…'; updateStatus();
-  frame.scrollIntoView({ block: 'start' });
+  poster.hidden = true;
+  stop.hidden = statusLine.parentElement.hidden = false;
+  statusText = 'Opening the theater…';
+  statusLine.textContent = text(statusText);
+  stage.append(frame);
+  stage.parentElement.scrollIntoView({ block: 'start' });
 }
-start.addEventListener('click', () => playDemo(start, 'coffee'));
-document.getElementById('play-now').addEventListener('click', event => playDemo(event.currentTarget, 'coffee'));
-document.getElementById('start-cookie').addEventListener('click', event => playDemo(event.currentTarget, 'cookie'));
+for (const id of ['play-now', 'start-demo', 'start-cookie']) {
+  byId(id).addEventListener('click', event => playDemo(event.currentTarget, id === 'start-cookie' ? 'cookie' : 'coffee'));
+}
 stop.addEventListener('click', () => {
-  demoSizeObserver?.disconnect(); demoSizeObserver = undefined;
-  stage.querySelector('iframe')?.remove(); poster.hidden = false; stop.hidden = true;
-  statusText = 'Demo stopped'; updateStatus(); opener.focus();
+  demoSizeObserver?.disconnect();
+  stage.querySelector('iframe')?.remove();
+  poster.hidden = false;
+  stop.hidden = statusLine.parentElement.hidden = true;
+  opener.focus();
 });
 
 let recording = false;
-function updateRecordingLabel() { document.getElementById('recording-toggle').textContent = text(recording ? 'Stop recording preview' : 'Play the recorded GIF'); }
-document.getElementById('recording-toggle').addEventListener('click', () => {
+function updateRecordingLabel() {
+  byId('recording-toggle').textContent = text(recording ? 'Stop recording' : 'Play recording');
+}
+byId('recording-toggle').addEventListener('click', () => {
   recording = !recording;
-  document.getElementById('recorded-scene').src = recording ? 'manual/resources/team-progress-scene.gif' : 'manual/resources/office-map.png';
+  byId('recorded-scene').src = recording ? 'manual/resources/team-progress-scene.gif' : 'manual/resources/office-map.png';
   updateRecordingLabel();
 });
-setLanguage(language);
+
+function applyTheme() {
+  root.dataset.theme = theme;
+  const dark = theme === 'dark';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#0e1e34' : '#fff4d6';
+  byId('theme-toggle').querySelector('use').setAttribute('href', dark ? '#sun' : '#moon');
+  byId('theme-toggle').setAttribute('aria-label', text(dark ? 'Switch to light theme' : 'Switch to dark theme'));
+  const frame = stage.querySelector('iframe');
+  if (frame) syncDemo(frame);
+}
+function applyLanguage() {
+  const zh = language === 'zh';
+  root.lang = zh ? 'zh-CN' : 'en';
+  document.title = text(title);
+  for (const [node, original] of labels) node.textContent = original.replace(original.trim(), text(original.trim()));
+  for (const [element, name, original] of attributes) element.setAttribute(name, text(original));
+  byId('language-toggle').textContent = zh ? 'EN' : '中文';
+  byId('language-toggle').setAttribute('aria-label', zh ? '切换到英语' : 'Switch to Chinese');
+  statusLine.textContent = text(statusText);
+  showProfile(selected);
+  updateSpeech();
+  updateRecordingLabel();
+  applyTheme();
+}
+byId('language-toggle').addEventListener('click', () => {
+  language = language === 'en' ? 'zh' : 'en';
+  save('language', language);
+  applyLanguage();
+});
+byId('theme-toggle').addEventListener('click', () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  save('theme', theme);
+  applyTheme();
+});
+applyLanguage();

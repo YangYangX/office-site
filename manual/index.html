@@ -1960,7 +1960,7 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
           </section>
           <section class="surface rounded-lg p-5">
             <p class="font-mono text-xs uppercase text-coral" data-i18n="examples.bridge.step3.title">3. 复制执行</p>
-            <p class="mt-3 text-sm leading-6 muted-text" data-i18n="examples.bridge.step3.body">点击 Copy，把右侧完整 snippet 粘贴到 Console 执行。需要已有 NPC 的示例，请先生成对应 NPC。</p>
+            <p class="mt-3 text-sm leading-6 muted-text" data-i18n="examples.bridge.step3.body">点击“复制”，把右侧完整 snippet 粘贴到 Console 执行。需要已有 NPC 的示例，请先生成对应 NPC。</p>
           </section>
         </div>
         <div class="scene-layout mt-8">
@@ -1973,10 +1973,11 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
                   <h3 id="example-title" class="mt-2 text-3xl font-normal"></h3>
                   <p id="example-description" class="mt-3 max-w-[760px] muted-text"></p>
                 </div>
-                <button id="copy-example" type="button" class="rounded-full border border-hairline px-4 py-2 text-sm text-ink">
+                <button id="copy-example" aria-live="polite" type="button" class="rounded-full border border-hairline px-4 py-2 text-sm text-ink">
                   Copy
                 </button>
               </div>
+              <p id="copy-error" class="text-sm" role="status"></p>
               <div class="mt-4 flex flex-wrap gap-2 text-sm" id="example-tags"></div>
             </header>
             <div class="grid gap-6 p-6 xl:grid-cols-[0.8fr_1.2fr]">
@@ -2010,7 +2011,7 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
 
     <footer class="manual-footer mt-20">
       <div class="mx-auto max-w-[1360px] px-6 py-10 lg:px-10">
-        <p class="font-mono text-sm uppercase text-coral">Corecent AI Virtual Office Skill</p>
+        <p class="font-mono text-sm uppercase text-coral" data-i18n="footer.title">Corecent AI Virtual Office Skill</p>
         <p class="mt-3 max-w-[820px] muted-text">
           <span data-i18n="footer.body">本手册是唯一维护入口。新增事件、step、NPC command、地图对象、截图或权限规则时，请同步更新这里。</span>
         </p>
@@ -2018,7 +2019,18 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
     </footer>
 
     <script>
-      let currentLanguage = localStorage.getItem("office-manual-language") === "en" ? "en" : "zh";
+      function readPreference(key) {
+        try { return localStorage.getItem(key); } catch { return null; }
+      }
+
+      function savePreference(key, value) {
+        try { localStorage.setItem(key, value); } catch { /* Keep this page’s preferences. */ }
+      }
+
+      const savedLanguage = readPreference("office-manual-language");
+      let currentLanguage = savedLanguage === "zh" || savedLanguage === "en"
+        ? savedLanguage
+        : navigator.language.startsWith("zh") ? "zh" : "en";
 
       const uiText = {
         zh: {
@@ -2118,26 +2130,28 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
           "examples.bridge.step2.title": "2. 选一个配方",
           "examples.bridge.step2.body": "左侧选择场景；右侧会显示入口方法、payload 类型、actor 绑定、steps，以及必要时的底层 NPC commands。",
           "examples.bridge.step3.title": "3. 复制执行",
-          "examples.bridge.step3.body": "点击 Copy，把右侧完整 snippet 粘贴到 Console 执行。需要已有 NPC 的示例，请先生成对应 NPC。",
+          "examples.bridge.step3.body": "点击“复制”，把右侧完整 snippet 粘贴到 Console 执行。需要已有 NPC 的示例，请先生成对应 NPC。",
           "examples.usage.title": "Console Bridge 用法",
           "examples.usage.method": "调用方法",
           "examples.usage.payload": "参数类型",
-          "examples.usage.actors": "Actor/NPC",
-          "examples.usage.steps": "Steps",
-          "examples.usage.commands": "NPC commands",
+          "examples.usage.actors": "角色 / NPC",
+          "examples.usage.steps": "步骤",
+          "examples.usage.commands": "NPC 命令",
           "examples.usage.copy": "执行方式",
           "examples.usage.copy.body": "复制右侧完整 snippet，在 DevTools Console 中粘贴并回车。",
-          "examples.flow": "Flow",
-          "examples.notes": "Notes",
+          "examples.flow": "流程",
+          "examples.notes": "提示",
           "footer.body": "本手册是唯一维护入口。新增事件、step、NPC command、地图对象、截图或权限规则时，请同步更新这里。",
-          "copy": "Copy",
-          "copied": "Copied",
+          "footer.title": "Corecent AI 虚拟办公室技能",
+          "copy": "复制",
+          "copied": "已复制",
+          "copyFailed": "无法自动复制。代码已选中，请按 Ctrl+C 或 ⌘C，或使用设备的“复制”菜单。",
           "scene.prereq.existing": "需要相关 NPC 已经在场景中存在；如果没有，请先用 spawnNpc 或 npc:spawn-from-elevator 生成。",
           "scene.prereq.spawn": "这个配方会显式生成需要的 NPC，然后再执行命令。",
           "scene.prereq.cancel": "这个配方用于取消已存在的 interaction；需要先运行对应 interaction。",
           "scene.metric.event": "运行时事件",
-          "scene.metric.actors": "Actors",
-          "scene.metric.steps": "Top-level steps",
+          "scene.metric.actors": "角色数",
+          "scene.metric.steps": "顶层步骤数",
           "search.none": "没有找到相关内容。",
           "search.matches": "matches",
         },
@@ -2252,6 +2266,8 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
           "footer.body": "This manual is the single maintenance point. Whenever events, steps, NPC commands, map objects, screenshots, or permission rules change, update it here.",
           "copy": "Copy",
           "copied": "Copied",
+          "footer.title": "Corecent AI Virtual Office Skill",
+          "copyFailed": "Copy failed. The code is selected. Press Ctrl+C or ⌘C, or use your device’s Copy menu.",
           "scene.prereq.existing": "Requires the referenced NPCs to already exist in the scene. Spawn them first with spawnNpc or npc:spawn-from-elevator if needed.",
           "scene.prereq.spawn": "This recipe explicitly spawns the required NPCs before issuing commands.",
           "scene.prereq.cancel": "This recipe cancels an existing interaction. Run the matching interaction first.",
@@ -2439,6 +2455,9 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
 
       const exampleText = {
         en: {
+          "send-ann-off-duty": ["Send Ann Home", "Ann walks back to the main elevator and leaves the scene. She must already be in the office."],
+          "repeat-office-check": ["Three Rounds With the Boss", "The boss steps out of the elevator, checks the office three times and returns to his seat."],
+          "repeat-break-demo": ["Break Out of a Loop", "Use repeatControl to end a loop after an event. Use continue to skip to the next round."],
           "spawn-boss-from-elevator": ["Spawn Boss From Elevator", "Creates the Boss NPC from the main elevator and closes the elevator door after the exit."],
           "spawn-ann-to-seat": ["Spawn Ann And Send Her To Seat02", "Creates Ann from the elevator, seats her at seat02, and shows a document bubble."],
           "spawn-nick-vending": ["Spawn Nick And Send Him To Vending", "Creates Nick from the elevator and sends him to the vending machine interaction point."],
@@ -3883,7 +3902,7 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
       let selectedExampleIndex = 0;
       let examplesInitialized = false;
 
-      renderReferencePage();
+      const tokenPattern = createTokenPattern();
       renderExamples();
       setupLanguage();
       setupTheme();
@@ -4191,7 +4210,7 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
             type="button"
             data-example-index="${index}"
             data-category="example"
-            data-search="${escapeHtml([item.title, item.kind, item.tags.join(" "), item.description, JSON.stringify(item.payload)].join(" ").toLowerCase())}"
+            data-search="${escapeHtml([localized.title, item.kind, item.tags.join(" "), localized.description, JSON.stringify(item.payload)].join(" ").toLowerCase())}"
             aria-selected="${index === selectedExampleIndex}"
           >
             <span class="example-tab-kind">${escapeHtml(item.kind)}</span>
@@ -4201,6 +4220,7 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
           })
           .join("");
 
+        list.setAttribute("aria-label", currentLanguage === "zh" ? "场景配方列表" : "Scene recipe list");
         if (!examplesInitialized) {
           list.addEventListener("click", (event) => {
             const button = event.target.closest("button[data-example-index]");
@@ -4209,12 +4229,21 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
           });
 
           copyButton.addEventListener("click", async () => {
-            const item = examples[selectedExampleIndex] ?? examples[0];
-            await copyText(buildConsoleSnippet(item.payload));
-            copyButton.textContent = text("copied");
-            window.setTimeout(() => {
+            const code = document.getElementById("example-code");
+            const snippet = code.textContent;
+            const error = document.getElementById("copy-error");
+            error.textContent = "";
+            try {
+              await navigator.clipboard.writeText(snippet);
+              if (code.textContent !== snippet) return;
+              copyButton.textContent = text("copied");
+              window.setTimeout(() => { copyButton.textContent = text("copy"); }, 1100);
+            } catch {
+              if (code.textContent !== snippet) return;
+              window.getSelection().selectAllChildren(code);
               copyButton.textContent = text("copy");
-            }, 1100);
+              error.textContent = text("copyFailed");
+            }
           });
 
           examplesInitialized = true;
@@ -4242,8 +4271,9 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
         document.getElementById("example-bridge-details").innerHTML = renderExampleBridgeDetails(item);
         document.getElementById("example-flow").innerHTML = renderExampleFlow(item);
         document.getElementById("example-notes").textContent = getExampleNote(item);
-        document.getElementById("example-code-meta").textContent = `${snippet.split("\n").length} lines`;
+        document.getElementById("example-code-meta").textContent = `${snippet.split("\n").length} ${currentLanguage === "zh" ? "行" : "lines"}`;
         document.getElementById("example-code").innerHTML = highlightConsoleSnippet(snippet);
+        document.getElementById("copy-error").textContent = "";
         document.getElementById("copy-example").textContent = text("copy");
       }
 
@@ -4424,23 +4454,6 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
           .replace(/\b(\\d+)\\b/g, '<span class="token-number">$1</span>');
       }
 
-      async function copyText(value) {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(value);
-          return;
-        }
-
-        const textarea = document.createElement("textarea");
-        textarea.value = value;
-        textarea.setAttribute("readonly", "true");
-        textarea.style.position = "fixed";
-        textarea.style.left = "-9999px";
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        textarea.remove();
-      }
-
       function setupLanguage() {
         const button = document.getElementById("language-toggle");
         applyLanguage();
@@ -4448,7 +4461,7 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
 
         button.addEventListener("click", () => {
           currentLanguage = currentLanguage === "zh" ? "en" : "zh";
-          localStorage.setItem("office-manual-language", currentLanguage);
+          savePreference("office-manual-language", currentLanguage);
           applyLanguage();
           renderExamples();
         });
@@ -4467,20 +4480,19 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
       function setupTheme() {
         const button = document.getElementById("theme-toggle");
         if (!button) return;
-        const saved = localStorage.getItem("office-manual-theme");
+        const saved = readPreference("office-manual-theme");
         const theme = saved === "dark" ? "dark" : "light";
         document.documentElement.dataset.theme = theme;
         button.textContent = theme === "dark" ? "Light" : "Dark";
         button.addEventListener("click", () => {
           const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
           document.documentElement.dataset.theme = next;
-          localStorage.setItem("office-manual-theme", next);
+          savePreference("office-manual-theme", next);
           button.textContent = next === "dark" ? "Light" : "Dark";
         });
       }
 
-      function formatCell(value) {
-        const raw = String(value);
+      function createTokenPattern() {
         const tokens = [
           ...payloadGroups.flatMap((item) => [item.name, `${item.name}[]`]),
           "ScriptStep[]",
@@ -4530,9 +4542,11 @@ node skills/office-agent/scripts/office-codex.mjs end-office</code></pre>
           "npcCommands",
           "say",
         ].sort((left, right) => right.length - left.length);
-        const tokenPattern = new RegExp(`(?<![A-Za-z0-9_])(${tokens.map(escapeRegExp).join("|")})(?![A-Za-z0-9_])`, "g");
+        return new RegExp(`(?<![A-Za-z0-9_])(${tokens.map(escapeRegExp).join("|")})(?![A-Za-z0-9_])`, "g");
+      }
 
-        return escapeHtml(raw).replace(tokenPattern, (_match, token) => formatToken(token));
+      function formatCell(value) {
+        return escapeHtml(String(value)).replace(tokenPattern, (_match, token) => formatToken(token));
       }
 
       function formatToken(token) {

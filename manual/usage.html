@@ -153,14 +153,15 @@
 
     <script>
       const button = document.getElementById("theme-toggle");
-      const saved = localStorage.getItem("office-manual-theme");
+      let saved;
+      try { saved = localStorage.getItem("office-manual-theme"); } catch { /* Storage is optional. */ }
       const theme = saved === "dark" ? "dark" : "light";
       document.documentElement.dataset.theme = theme;
       button.textContent = theme === "dark" ? "Light" : "Dark";
       button.addEventListener("click", () => {
         const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
         document.documentElement.dataset.theme = next;
-        localStorage.setItem("office-manual-theme", next);
+        try { localStorage.setItem("office-manual-theme", next); } catch { /* Keep this page’s theme. */ }
         button.textContent = next === "dark" ? "Light" : "Dark";
       });
     </script>

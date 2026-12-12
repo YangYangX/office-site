@@ -4,31 +4,144 @@
     const nodes = []; const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) { const node = walker.currentNode; if (!node.parentElement.closest('script,style,#theme-toggle') && node.textContent.trim()) nodes.push([node, node.textContent]); }
     const toggle = document.createElement('button'); toggle.id = 'language-toggle'; toggle.type = 'button'; document.querySelector('nav > div').prepend(toggle);
+    const chinese = { 'Quick route': '快速索引', 'How to use this manual': '手册使用指南' };
+    let zh = navigator.language.startsWith('zh');
+    try {
+      const language = localStorage.getItem('office-manual-language');
+      if (language === 'zh' || language === 'en') zh = language === 'zh';
+    } catch { /* Preferences can be blocked. */ }
     const apply = () => {
-      const zh = localStorage.getItem('office-manual-language') !== 'en'; document.documentElement.lang = zh ? 'zh-CN' : 'en';
-      for (const [node, original] of nodes) { const key = original.trim().replace(/\s+/g, ' '); node.textContent = zh ? original : (english[key] ?? original); }
-      toggle.textContent = zh ? 'EN' : '中文'; toggle.setAttribute('aria-label', zh ? 'Switch to English' : 'Switch to Chinese');
+      document.documentElement.lang = zh ? 'zh-CN' : 'en';
+      for (const [node, original] of nodes) {
+        const key = original.trim().replace(/\s+/g, ' ');
+        node.textContent = (zh ? chinese : english)[key] ?? original;
+      }
     };
-    toggle.addEventListener('click', () => { localStorage.setItem('office-manual-language', document.documentElement.lang === 'en' ? 'zh' : 'en'); apply(); }); apply();
+    toggle.addEventListener('click', () => {
+      zh = !zh;
+      try { localStorage.setItem('office-manual-language', zh ? 'zh' : 'en'); } catch { /* Session only. */ }
+      apply();
+    });
+    apply();
   }
-  const note = document.createElement('aside'); note.className = 'manual-site-note';
-  const home = document.createElement('a'); home.href = '../index.html';
-  const description = document.createElement('p'); note.append(home, description); document.body.prepend(note);
-  const releaseNotice = '0.2.16' !== '0.2.16' ? document.createElement('p') : null;
-  if (releaseNotice) { releaseNotice.id = 'release-notice'; note.insertBefore(releaseNotice, description); }
+
+  // Keep the original controls, event listeners and translated in-page links.
+  const root = document.documentElement;
+  const nav = document.querySelector('body > header nav');
+  const main = document.querySelector('main');
+  const language = document.getElementById('language-toggle');
+  const theme = document.getElementById('theme-toggle');
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const labels = [];
+  function label(element, en, zh) {
+    labels.push([element, en, zh]);
+    return element;
+  }
+  function link(href, en, zh) {
+    const anchor = label(document.createElement('a'), en, zh);
+    anchor.href = href;
+    return anchor;
+  }
+
+  main.id = 'top';
+  const skip = link('#top', 'Skip to content', '跳至正文');
+  skip.className = 'manual-skip';
+  document.body.prepend(skip);
+  const icon = document.querySelector('link[rel="icon"]');
+  if (icon) icon.href = '../media/icon.svg';
+  const brand = document.createElement('a');
+  brand.className = 'manual-brand';
+  brand.href = '../index.html';
+  brand.innerHTML = '<img width="34" height="34" src="../media/icon.svg" alt="">Corecent Office';
+  const products = document.createElement('div');
+  products.className = 'manual-products';
+  products.append(link('../index.html#playground', 'Play', '试玩'), link('../index.html#downloads', 'Download', '下载'), link('../index.html#technical', 'Manuals', '手册'));
+  const controls = document.createElement('div');
+  controls.className = 'manual-controls';
+  controls.append(language, theme);
+  const jumps = nav.querySelector('div');
+  const contents = document.createElement('details');
+  contents.className = 'manual-contents';
+  contents.append(label(document.createElement('summary'), 'Quick links', '快速导航'), jumps);
+  document.addEventListener('click', event => {
+    if (!contents.contains(event.target) || event.target.closest('a')) contents.open = false;
+  });
+  contents.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && contents.open) {
+      contents.open = false;
+      contents.querySelector('summary').focus();
+    }
+  });
+  nav.replaceChildren(brand, products, controls);
+  nav.className = 'manual-masthead';
+
+  const pages = document.createElement('nav');
+  pages.className = 'manual-pages';
+  for (const item of [link('usage.html', 'Start here', '入门'), link('index.html', 'Overview', '概览'), link('index.html#examples', 'Recipes', '配方'), link('manual.html', 'Reference', '技术参考')]) {
+    pages.append(item);
+  }
+  pages.append(contents);
+  main.prepend(pages);
+  function highlightPage() {
+    const current = page === 'index.html' && location.hash === '#examples' ? 'index.html#examples' : page;
+    for (const item of pages.children) {
+      if (item.getAttribute('href') === current) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    }
+    const active = pages.querySelector('[aria-current]');
+    if (active) document.title = active.textContent + ' · Corecent Office';
+  }
+  window.addEventListener('hashchange', highlightPage);
+
+  // The original scope text and its translations remain available on demand.
+  const note = main.querySelector('aside.mb-5');
+  note.classList.add('manual-site-note');
+  const scope = document.createElement('details');
+  scope.append(label(document.createElement('summary'), 'Desktop vs. legacy tools', '桌面版与旧版工具的区别'), ...note.children);
+  const warning = label(document.createElement('span'), 'Legacy commands require the development runtime. For the desktop app, see ', '旧版命令仅适用于开发环境。使用桌面版请查看');
+  const setup = link('../index.html#get-started', 'MCP setup →', 'MCP 设置 →');
+  note.append(warning, setup, scope);
+  if ('0.2.16' !== '0.2.16') {
+    const release = label(document.createElement('p'), 'Documentation v0.2.16. Downloads are v0.2.16 and exclude newer changes.', '文档版本为 0.2.16。当前下载版本为 0.2.16，尚未包含新版改动。');
+    release.id = 'release-notice';
+    note.prepend(release);
+  }
+
+  // Let the three guide columns use the full width under the cover illustration.
+  const stats = main.querySelector('.manual-stat')?.parentElement;
+  if (stats) main.querySelector('.hero-stage').append(stats);
   const update = () => {
-    const zh = document.documentElement.lang.startsWith('zh');
-    if (releaseNotice) releaseNotice.textContent = zh ? '本站文档对应 0.2.16 版本。公开下载仍为 0.2.16 版本；此处介绍的新修复和行为尚未包含在这些安装包中。' : 'This site documents version 0.2.16. Public downloads are version 0.2.16; newer fixes and behavior described here are not included in those installers.';
-    home.textContent = zh ? '← 返回产品首页 / 下载与试玩' : '← Product home / downloads and demo';
-    description.textContent = zh ? '七位员工、一位虚构老板，还有大量虚拟咖啡：桌面应用观察真实智能体工作。这里是开发者参考，保留旧版 Skill、调试命令和剧本配方。控制台命令需要兼容的开发运行环境，不能直接在正式桌面应用或网页演示中执行。普通用户请使用首页的通用 MCP 设置流程。' : 'Seven employees, one fictional boss, and a lot of imaginary coffee: the desktop app observes real agent work. This is the developer reference for legacy Skill, debug commands and scripted recipes. Console commands require a compatible development runtime; they do not run in the production desktop app or this website demo. For normal use, follow the generic MCP setup on the product homepage.';
+    const zh = root.lang.startsWith('zh');
+    const dark = root.dataset.theme === 'dark';
+    for (const [element, en, cn] of labels) element.textContent = zh ? cn : en;
+    nav.setAttribute('aria-label', zh ? '主导航' : 'Main navigation');
+    pages.setAttribute('aria-label', zh ? '开发者手册' : 'Developer manuals');
+    note.setAttribute('aria-label', zh ? '开发环境说明' : 'Development runtime');
+    language.textContent = zh ? 'EN' : '中文';
+    language.setAttribute('aria-label', zh ? 'Switch to English' : 'Switch to Chinese');
+    theme.textContent = zh ? (dark ? '浅色' : '深色') : (dark ? 'Light' : 'Dark');
+    theme.setAttribute('aria-label', zh ? (dark ? '切换到浅色主题' : '切换到深色主题') : (dark ? 'Switch to light theme' : 'Switch to dark theme'));
+    highlightPage();
   };
-  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); update();
-  // Animated recordings are intentional even when the original manual embeds a GIF.
+  new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['lang', 'data-theme'] });
+  update();
+
+  // Keep the control outside the clipped video frame and load recordings on demand.
   for (const image of document.querySelectorAll('img[data-gif-src]')) {
-    const source = image.dataset.gifSrc;
-    const button = document.createElement('button'); button.type = 'button'; let playing = false;
-    const caption = () => button.textContent = document.documentElement.lang.startsWith('zh') ? (playing ? '停止录制预览' : '播放录制的 GIF') : (playing ? 'Stop recording preview' : 'Play recorded GIF');
-    button.addEventListener('click', () => { playing = !playing; image.src = playing ? source : 'resources/office-map.png'; caption(); });
-    new MutationObserver(caption).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); image.after(button); caption();
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'manual-recording';
+    let playing = false;
+    const caption = () => {
+      button.textContent = root.lang.startsWith('zh') ? (playing ? '停止播放' : '播放录制的 GIF') : (playing ? 'Stop recording preview' : 'Play recorded GIF');
+    };
+    button.addEventListener('click', () => {
+      playing = !playing;
+      image.src = playing ? image.dataset.gifSrc : 'resources/office-map.png';
+      caption();
+    });
+    new MutationObserver(caption).observe(root, { attributes: true, attributeFilter: ['lang'] });
+    image.parentElement.after(button);
+    caption();
   }
 })();
